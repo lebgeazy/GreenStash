@@ -77,6 +77,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -93,7 +94,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private val Gold = Color(0xFFC28A00)
 private val GoldDark = Color(0xFF705000)
@@ -396,11 +396,12 @@ private fun ExpenseRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val dateText = remember(expense.date) {
+    val locale = LocalConfiguration.current.locales[0]
+    val dateText = remember(expense.date, locale) {
         Instant.ofEpochMilli(expense.date)
             .atZone(ZoneId.systemDefault())
             .toLocalDate()
-            .format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.getDefault()))
+            .format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale))
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -493,11 +494,12 @@ private fun ExpenseEditorDialog(
         } ?: LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     }
     val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialDateMillis)
+    val locale = LocalConfiguration.current.locales[0]
     val selectedDate = datePickerState.selectedDateMillis?.let {
         Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
     } ?: LocalDate.now()
     val dateText = selectedDate.format(
-        DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.getDefault())
+        DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale)
     )
 
     AlertDialog(
