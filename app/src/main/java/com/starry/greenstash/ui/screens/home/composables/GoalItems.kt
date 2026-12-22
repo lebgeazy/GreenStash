@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -100,7 +101,13 @@ fun GoalItemClassic(
     onInfoClicked: () -> Unit,
     onEditClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
-    onArchivedClicked: () -> Unit
+    onArchivedClicked: () -> Unit,
+    hideSavedAmount: Boolean = false,
+    checkInDay: Int = 0,
+    checkInDateText: String = "",
+    checkInDue: Boolean = false,
+    checkInCompleted: Boolean = false,
+    onMonthlyCheckInClicked: () -> Unit = {}
 ) {
     val progress by animateFloatAsState(targetValue = goalProgress, label = "goal progress")
 
@@ -127,13 +134,15 @@ fun GoalItemClassic(
                 contentDescription = null,
                 contentScale = ContentScale.Crop
             )
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .height(4.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(40.dp)),
-            )
+            if (!hideSavedAmount) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .height(4.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(40.dp)),
+                )
+            }
 
             /** Title, Primary & Secondary text */
             Column(modifier = Modifier.padding(10.dp)) {
@@ -234,6 +243,14 @@ fun GoalItemClassic(
                     )
                 }
             }
+            if (checkInDay > 0) {
+                MonthlyDepositCheckIn(
+                    dateText = checkInDateText,
+                    due = checkInDue,
+                    completed = checkInCompleted,
+                    onChecked = onMonthlyCheckInClicked
+                )
+            }
         }
     }
 }
@@ -253,7 +270,13 @@ fun GoalItemCompact(
     onInfoClicked: () -> Unit,
     onEditClicked: () -> Unit,
     onDeleteClicked: () -> Unit,
-    onArchivedClicked: () -> Unit
+    onArchivedClicked: () -> Unit,
+    hideSavedAmount: Boolean = false,
+    checkInDay: Int = 0,
+    checkInDateText: String = "",
+    checkInDue: Boolean = false,
+    checkInCompleted: Boolean = false,
+    onMonthlyCheckInClicked: () -> Unit = {}
 ) {
     val coroutineScope = rememberCoroutineScope()
     val swipeState = rememberSwipeToDismissBoxState(
@@ -375,13 +398,15 @@ fun GoalItemCompact(
                             .fillMaxWidth()
                             .padding(10.dp)
                     ) {
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp)
-                                .clip(RoundedCornerShape(50.dp)),
-                        )
+                        if (!hideSavedAmount) {
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp)
+                                    .clip(RoundedCornerShape(50.dp)),
+                            )
+                        }
 
                         Row(modifier = Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                             Column {
@@ -425,6 +450,14 @@ fun GoalItemCompact(
                                             imageVector = ImageVector.vectorResource(id = R.drawable.ic_compact_goal_deposit),
                                             contentDescription = stringResource(id = R.string.deposit_button),
                                             tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                    }
+                                    if (checkInDay > 0) {
+                                        MonthlyDepositCheckIn(
+                                            dateText = checkInDateText,
+                                            due = checkInDue,
+                                            completed = checkInCompleted,
+                                            onChecked = onMonthlyCheckInClicked
                                         )
                                     }
                                 }
@@ -507,6 +540,39 @@ fun GoalItemCompact(
             }
         }
     )
+}
+
+@Composable
+private fun MonthlyDepositCheckIn(
+    dateText: String,
+    due: Boolean,
+    completed: Boolean,
+    onChecked: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 4.dp, top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(
+            checked = completed,
+            onCheckedChange = { if (due && !completed) onChecked() },
+            enabled = due && !completed
+        )
+        Text(
+            text = when {
+                completed -> stringResource(R.string.monthly_check_in_complete)
+                due -> stringResource(R.string.monthly_check_in_due)
+                    .format(dateText)
+                else -> stringResource(R.string.monthly_check_in_scheduled)
+                    .format(dateText)
+            },
+            fontFamily = greenstashFont,
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
 }
 
 @ExperimentalMaterial3Api

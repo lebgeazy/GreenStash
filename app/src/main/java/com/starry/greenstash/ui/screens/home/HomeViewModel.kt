@@ -33,6 +33,7 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.starry.greenstash.database.goal.Goal
 import com.starry.greenstash.database.goal.GoalDao
+import com.starry.greenstash.database.goal.MonthlyCheckIn
 import com.starry.greenstash.reminder.ReminderManager
 import com.starry.greenstash.ui.screens.settings.DateStyle
 import com.starry.greenstash.utils.PreferenceUtil
@@ -42,6 +43,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 enum class SearchBarState { OPENED, CLOSED }
@@ -173,6 +175,32 @@ class HomeViewModel @Inject constructor(
     fun onboardingTapTargetsShown() {
         preferenceUtil.putBoolean(PreferenceUtil.HOME_SCREEN_ONBOARDING_BOOL, false)
         _showOnboardingTapTargets.value = false
+    }
+
+    fun isMonthlyCheckInDue(goal: Goal, today: LocalDate = LocalDate.now(MonthlyCheckIn.southAfricanZone)) =
+        MonthlyCheckIn.isDue(
+            day = goal.monthlyCheckInDay,
+            checkedMonth = goal.monthlyCheckInMonth,
+            today = today
+        )
+
+    fun hasMonthlyCheckInBeenCompleted(
+        goal: Goal,
+        today: LocalDate = LocalDate.now(MonthlyCheckIn.southAfricanZone)
+    ) = goal.monthlyCheckInMonth == MonthlyCheckIn.monthKey(today)
+
+    fun markMonthlyCheckIn(goal: Goal) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentGoal = goalDao.getGoalById(goal.goalId) ?: return@launch
+            val today = LocalDate.now(MonthlyCheckIn.southAfricanZone)
+            if (!isMonthlyCheckInDue(currentGoal, today)) return@launch
+            val checkedGoal = currentGoal.copy(
+                monthlyCheckInMonth = MonthlyCheckIn.monthKey(today)
+            ).apply {
+                goalId = currentGoal.goalId
+            }
+            goalDao.updateGoal(checkedGoal)
+        }
     }
 
 }

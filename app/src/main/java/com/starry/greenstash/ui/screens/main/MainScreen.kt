@@ -29,13 +29,17 @@ import android.content.Intent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.delay
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.starry.greenstash.MainActivity
@@ -67,27 +71,43 @@ fun MainScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         val navController = rememberNavController()
+        var showIntro by remember { mutableStateOf(false) }
+        var hasPlayedIntro by remember { mutableStateOf(false) }
 
-        Crossfade(
-            targetState = showAppContents,
-            label = "AppLockCrossFade",
-            animationSpec = tween(500)
-        ) { showAppContents ->
-            // show app contents only if user has authenticated.
-            if (showAppContents) {
-                NavGraph(navController = navController, startDestination)
-                // Handle and navigate to shortcut destinations after the UI is
-                // properly loaded.
-                val shouldHandleShortCut = remember { mutableStateOf(false) }
-                LaunchedEffect(key1 = true) {
-                    shouldHandleShortCut.value = true
+        LaunchedEffect(showAppContents) {
+            if (showAppContents && !hasPlayedIntro) {
+                hasPlayedIntro = true
+                showIntro = true
+                delay(1900)
+                showIntro = false
+            }
+        }
+
+        Box(Modifier.fillMaxSize()) {
+            Crossfade(
+                targetState = showAppContents,
+                label = "AppLockCrossFade",
+                animationSpec = tween(500)
+            ) { showAppContents ->
+                // show app contents only if user has authenticated.
+                if (showAppContents) {
+                    NavGraph(navController = navController, startDestination)
+                    // Handle and navigate to shortcut destinations after the UI is
+                    // properly loaded.
+                    val shouldHandleShortCut = remember { mutableStateOf(false) }
+                    LaunchedEffect(key1 = true) {
+                        shouldHandleShortCut.value = true
+                    }
+                    if (shouldHandleShortCut.value) {
+                        HandleShortcutIntent(activity.intent, navController)
+                    }
+                } else {
+                    // show app locked screen if user has not authenticated.
+                    AppLockedScreen(onAuthRequest = onAuthRequest)
                 }
-                if (shouldHandleShortCut.value) {
-                    HandleShortcutIntent(activity.intent, navController)
-                }
-            } else {
-                // show app locked screen if user has not authenticated.
-                AppLockedScreen(onAuthRequest = onAuthRequest)
+            }
+            if (showIntro && showAppContents) {
+                PixelCoinCatchAnimation()
             }
         }
     }

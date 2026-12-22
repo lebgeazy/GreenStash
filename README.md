@@ -38,7 +38,9 @@ money.
   guidelines.
 - Add images to your saving goals to keep you motivated!
 - View how much you need to save daily/weekly/monthly to achieve your goal before deadline.
+- Hide saved totals and progress for individual goals, and track one monthly deposit check-in per goal using a chosen South African date.
 - View detailed transaction (withdraw/deposit) history.
+- Log optional everyday spending in the gold-themed Money Tracking section.
 - Get daily, semi-weekly or weekly reminders for your saving goals based on goal priority.
 - Supports around 100+ local currency symbols.
 - Inbuilt biometric app lock to keep your financial data safe and secure.

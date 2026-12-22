@@ -58,7 +58,11 @@ object GoalTextUtils {
         progressPercent: Int,
         goalItem: GoalWithTransactions,
         currencyCode: String,
+        hideSavedAmount: Boolean = false,
     ): String {
+        if (hideSavedAmount) {
+            return context.getString(R.string.saved_amount_hidden)
+        }
         var text: String = when {
             progressPercent <= 25 -> {
                 context.getString(R.string.progress_greet1)
@@ -108,10 +112,20 @@ object GoalTextUtils {
         context: Context,
         goalItem: GoalWithTransactions,
         currencyCode: String,
-        dateStyle: DateStyle
+        dateStyle: DateStyle,
+        hideSavedAmount: Boolean = false
     ): String {
-        val remainingAmount = goalItem.goal.targetAmount - goalItem.getCurrentlySavedAmount()
+        if (hideSavedAmount) {
+            val hiddenDeadline = goalItem.goal.deadline
+            if (hiddenDeadline == 0L) {
+                return context.getString(R.string.no_goal_deadline_set)
+            }
+            val calculatedDays = calcRemainingDays(hiddenDeadline, dateStyle)
+            return context.getString(R.string.goal_days_left)
+                .format(calculatedDays.parsedEndDate, calculatedDays.remainingDays)
+        }
 
+        val remainingAmount = goalItem.goal.targetAmount - goalItem.getCurrentlySavedAmount()
         if (remainingAmount <= 0f || remainingAmount.isNaN()) {
             return context.getString(R.string.goal_achieved_desc)
         }

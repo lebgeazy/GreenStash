@@ -65,6 +65,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
@@ -86,6 +88,8 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -156,6 +160,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -178,6 +183,7 @@ fun InputScreen(editGoalId: String?, navController: NavController) {
 
     val showGoalAddedAnim = remember { mutableStateOf(false) }
     val showRemoveDeadlineDialog = remember { mutableStateOf(false) }
+    val showCheckInDatePicker = remember { mutableStateOf(false) }
 
     val topBarText: String
     val buttonText: String
@@ -441,6 +447,125 @@ fun InputScreen(editGoalId: String?, navController: NavController) {
                                 ),
                             )
                         )
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Card(
+                            modifier = Modifier.fillMaxWidth(0.86f),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
+                            ),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(R.string.goal_hide_saved_amount),
+                                            fontFamily = greenstashFont,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.goal_hide_saved_amount_help),
+                                            fontFamily = greenstashFont,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                    Switch(
+                                        checked = viewModel.state.hideSavedAmount,
+                                        onCheckedChange = viewModel::updateHideSavedAmount
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(R.string.monthly_check_in_enable),
+                                            fontFamily = greenstashFont,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.monthly_check_in_help),
+                                            fontFamily = greenstashFont,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                    Switch(
+                                        checked = viewModel.state.monthlyCheckInDay > 0,
+                                        onCheckedChange = { enabled ->
+                                            val selectedDay = if (enabled) {
+                                                viewModel.state.monthlyCheckInDay.takeIf { it in 1..31 }
+                                                    ?: LocalDate.now(
+                                                        com.starry.greenstash.database.goal.MonthlyCheckIn.southAfricanZone
+                                                    ).dayOfMonth
+                                            } else 0
+                                            viewModel.updateMonthlyCheckInDay(selectedDay)
+                                        }
+                                    )
+                                }
+                                if (viewModel.state.monthlyCheckInDay > 0) {
+                                    TextButton(
+                                        onClick = { showCheckInDatePicker.value = true }
+                                    ) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.monthly_check_in_selected_day,
+                                                viewModel.state.monthlyCheckInDay
+                                            ),
+                                            fontFamily = greenstashFont
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (showCheckInDatePicker.value) {
+                            val initialDay = viewModel.state.monthlyCheckInDay.coerceIn(1, 31)
+                            val todayInSouthAfrica = LocalDate.now(
+                                com.starry.greenstash.database.goal.MonthlyCheckIn.southAfricanZone
+                            )
+                            var pickerMonth = java.time.YearMonth.from(todayInSouthAfrica)
+                            while (pickerMonth.lengthOfMonth() < initialDay) {
+                                pickerMonth = pickerMonth.plusMonths(1)
+                            }
+                            val initialDate = pickerMonth.atDay(initialDay)
+                            val checkInDatePickerState = rememberDatePickerState(
+                                initialSelectedDateMillis = initialDate
+                                    .atStartOfDay(ZoneOffset.UTC)
+                                    .toInstant()
+                                    .toEpochMilli()
+                            )
+                            DatePickerDialog(
+                                onDismissRequest = { showCheckInDatePicker.value = false },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        val chosenDay = checkInDatePickerState.selectedDateMillis
+                                            ?.let {
+                                                java.time.Instant.ofEpochMilli(it)
+                                                    .atZone(ZoneOffset.UTC)
+                                                    .toLocalDate()
+                                                    .dayOfMonth
+                                            }
+                                        chosenDay?.let(viewModel::updateMonthlyCheckInDay)
+                                        showCheckInDatePicker.value = false
+                                    }) { Text(stringResource(R.string.confirm)) }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = {
+                                        showCheckInDatePicker.value = false
+                                    }) { Text(stringResource(R.string.cancel)) }
+                                }
+                            ) {
+                                DatePicker(state = checkInDatePickerState)
+                            }
+                        }
                         Spacer(modifier = Modifier.height(14.dp))
 
                         // Show onboarding tip for removing deadline.

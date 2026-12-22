@@ -58,7 +58,13 @@ data class Goal(
     val goalIconId: String?,
     // Added in database schema v6
     @ColumnInfo(defaultValue = "0")
-    val archived: Boolean = false
+    val archived: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val hideSavedAmount: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val monthlyCheckInDay: Int = 0,
+    @ColumnInfo(defaultValue = "''")
+    val monthlyCheckInMonth: String = ""
 ) {
     @PrimaryKey(autoGenerate = true)
     var goalId: Long = 0L

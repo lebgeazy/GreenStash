@@ -50,6 +50,10 @@ import com.starry.greenstash.utils.Constants
 import com.starry.greenstash.utils.GoalTextUtils
 import com.starry.greenstash.utils.ImageUtils
 import com.starry.greenstash.utils.NumberUtils
+import com.starry.greenstash.database.goal.MonthlyCheckIn
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import com.starry.greenstash.utils.getActivity
 import com.starry.greenstash.utils.strongHapticFeedback
 import com.starry.greenstash.utils.weakHapticFeedback
@@ -76,6 +80,15 @@ fun GoalLazyColumnItem(
     val progressPercent = remember(item.goal.goalId) {
         ((item.getCurrentlySavedAmount() / item.goal.targetAmount) * 100).toInt()
     }
+    val today = LocalDate.now(MonthlyCheckIn.southAfricanZone)
+    val checkInDue = viewModel.isMonthlyCheckInDue(item.goal, today)
+    val checkInCompleted = viewModel.hasMonthlyCheckInBeenCompleted(item.goal, today)
+    val checkInDateText = remember(item.goal.monthlyCheckInDay, today) {
+        MonthlyCheckIn.dueDate(
+            item.goal.monthlyCheckInDay,
+            java.time.YearMonth.from(today)
+        )?.format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("en-ZA"))).orEmpty()
+    }
 
     val openDeleteDialog = remember { mutableStateOf(false) }
     val openArchiveDialog = remember { mutableStateOf(false) }
@@ -89,17 +102,25 @@ fun GoalLazyColumnItem(
                     context = context,
                     progressPercent = progressPercent,
                     goalItem = item,
-                    currencyCode = viewModel.getDefaultCurrency()
+                    currencyCode = viewModel.getDefaultCurrency(),
+                    hideSavedAmount = item.goal.hideSavedAmount
                 ),
                 secondaryText = GoalTextUtils.buildSecondaryText(
                     context = context,
                     goalItem = item,
                     currencyCode = viewModel.getDefaultCurrency(),
-                    dateStyle = viewModel.getDateStyle()
+                    dateStyle = viewModel.getDateStyle(),
+                    hideSavedAmount = item.goal.hideSavedAmount
                 ),
                 goalProgress = progressPercent.toFloat() / 100,
                 goalImage = item.goal.goalImage,
                 isGoalCompleted = isGoalCompleted,
+                hideSavedAmount = item.goal.hideSavedAmount,
+                checkInDay = item.goal.monthlyCheckInDay,
+                checkInDateText = checkInDateText,
+                checkInDue = checkInDue,
+                checkInCompleted = checkInCompleted,
+                onMonthlyCheckInClicked = { viewModel.markMonthlyCheckIn(item.goal) },
                 onDepositClicked = {
                     localView.weakHapticFeedback()
                     if (item.getCurrentlySavedAmount() >= item.goal.targetAmount) {
@@ -172,11 +193,14 @@ fun GoalLazyColumnItem(
 
             GoalItemCompact(
                 title = item.goal.title,
-                savedAmount = NumberUtils.formatCurrency(
-                    item.getCurrentlySavedAmount(),
-                    viewModel.getDefaultCurrency()
+                savedAmount = if (item.goal.hideSavedAmount) {
+                    context.getString(R.string.saved_amount_hidden)
+                } else NumberUtils.formatCurrency(
+                    item.getCurrentlySavedAmount(), viewModel.getDefaultCurrency()
                 ),
-                daysLeftText = GoalTextUtils.getRemainingDaysText(
+                daysLeftText = if (item.goal.hideSavedAmount) {
+                    ""
+                } else GoalTextUtils.getRemainingDaysText(
                     context = context,
                     goalItem = item,
                     dateStyle = viewModel.getDateStyle()
@@ -184,6 +208,12 @@ fun GoalLazyColumnItem(
                 goalProgress = progressPercent.toFloat() / 100,
                 goalIcon = goalIcon,
                 isGoalCompleted = isGoalCompleted,
+                hideSavedAmount = item.goal.hideSavedAmount,
+                checkInDay = item.goal.monthlyCheckInDay,
+                checkInDateText = checkInDateText,
+                checkInDue = checkInDue,
+                checkInCompleted = checkInCompleted,
+                onMonthlyCheckInClicked = { viewModel.markMonthlyCheckIn(item.goal) },
                 onDepositClicked = {
                     localView.weakHapticFeedback()
                     if (item.getCurrentlySavedAmount() >= item.goal.targetAmount) {

@@ -181,7 +181,8 @@ fun GoalInfoScreen(goalId: String, navController: NavController) {
                                 goalItem = goalData,
                                 dateStyle = viewModel.getDateStyle()
                             ),
-                            progress = progressPercent.toFloat() / 100
+                            progress = progressPercent.toFloat() / 100,
+                            hideSavedAmount = goalData.goal.hideSavedAmount
                         )
                         GoalPriorityCard(
                             goalPriority = goalData.goal.priority,
@@ -217,7 +218,8 @@ fun GoalInfoScreen(goalId: String, navController: NavController) {
                             TransactionItems(
                                 goalData.getOrderedTransactions(),
                                 currencySymbol,
-                                viewModel
+                                viewModel,
+                                hideAmounts = goalData.goal.hideSavedAmount
                             )
 
                         } else {
@@ -237,7 +239,8 @@ fun GoalInfoCard(
     targetAmount: Double,
     savedAmount: Double,
     daysLeftText: String,
-    progress: Float
+    progress: Float,
+    hideSavedAmount: Boolean = false
 ) {
     val formattedTargetAmount =
         NumberUtils.formatCurrency(NumberUtils.roundDecimal(targetAmount), currencySymbol)
@@ -273,7 +276,9 @@ fun GoalInfoCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = formattedSavedAmount,
+                text = if (hideSavedAmount) {
+                    stringResource(R.string.saved_amount_hidden)
+                } else formattedSavedAmount,
                 fontWeight = FontWeight.Bold,
                 fontSize = 38.sp,
                 fontFamily = greenstashNumberFont,
@@ -299,27 +304,29 @@ fun GoalInfoCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            LinearProgressIndicator(
-                progress = { animatedProgress.value },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(12.dp)
-                    .padding(start = 12.dp, end = 12.dp)
-                    .clip(RoundedCornerShape(40.dp)),
-                color = MaterialTheme.colorScheme.secondary,
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = "${(progress * 100).toInt()}% | $daysLeftText",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    fontFamily = greenstashFont,
-                    modifier = Modifier.padding(end = 12.dp)
+            if (!hideSavedAmount) {
+                LinearProgressIndicator(
+                    progress = { animatedProgress.value },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(12.dp)
+                        .padding(start = 12.dp, end = 12.dp)
+                        .clip(RoundedCornerShape(40.dp)),
+                    color = MaterialTheme.colorScheme.secondary,
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = "${(progress * 100).toInt()}% | $daysLeftText",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = greenstashFont,
+                        modifier = Modifier.padding(end = 12.dp)
+                    )
+                }
             }
         }
     }
