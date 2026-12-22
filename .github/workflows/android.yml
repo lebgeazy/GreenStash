@@ -10,6 +10,8 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - uses: actions/checkout@v3
@@ -24,3 +26,11 @@ jobs:
         run: chmod +x gradlew
       - name: Build with Gradle
         run: ./gradlew build
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MY-SAVINGS-debug-${{ github.run_number }}
+          path: app/build/outputs/apk/debug/MY-SAVINGS-debug-*.apk
+          if-no-files-found: error
+          retention-days: 30

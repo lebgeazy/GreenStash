@@ -36,6 +36,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.starry.greenstash.database.goal.Goal
 import com.starry.greenstash.database.goal.GoalDao
+import com.starry.greenstash.database.expense.Expense
+import com.starry.greenstash.database.expense.ExpenseDao
 import com.starry.greenstash.database.transaction.Transaction
 import com.starry.greenstash.database.transaction.TransactionDao
 import com.starry.greenstash.database.widget.WidgetDao
@@ -114,6 +116,23 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `expense` (
+                `title` TEXT NOT NULL,
+                `amount` REAL NOT NULL,
+                `category` TEXT NOT NULL,
+                `date` INTEGER NOT NULL,
+                `notes` TEXT NOT NULL,
+                `expenseId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+}
+
 // Helper function to parse old deadline string to epoch millis
 fun parseOldDeadlineToMillis(raw: String?): Long {
     if (raw.isNullOrBlank()) return 0L
@@ -143,8 +162,8 @@ fun parseOldDeadlineToMillis(raw: String?): Long {
 }
 
 @Database(
-    entities = [Goal::class, Transaction::class, WidgetData::class],
-    version = 8,
+    entities = [Goal::class, Transaction::class, WidgetData::class, Expense::class],
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -161,6 +180,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun getGoalDao(): GoalDao
     abstract fun getTransactionDao(): TransactionDao
     abstract fun getWidgetDao(): WidgetDao
+    abstract fun getExpenseDao(): ExpenseDao
 
     companion object {
 
@@ -177,7 +197,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     DATABASE_NAME
-                ).addMigrations(MIGRATION_7_8).build()
+                ).addMigrations(MIGRATION_7_8, MIGRATION_8_9).build()
                 INSTANCE = instance
                 // return instance
                 instance

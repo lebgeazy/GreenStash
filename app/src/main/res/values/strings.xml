@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">GreenStash</string>
+    <string name="app_name" translatable="false">MY SAVINGS</string>
 
     <!-- Other Strings -->
     <string name="confirm">Confirm</string>
@@ -55,6 +55,30 @@
     <string name="filter_priority">Priority</string>
     <string name="sort_ascending">Ascending</string>
     <string name="sort_descending">Descending</string>
+    <string name="money_tracking_title">MONEY TRACKING</string>
+    <string name="money_tracking_open_button">Open Money Tracking (swipe left)</string>
+    <string name="money_tracking_swipe_hint">Swipe right to return to Savings Goals</string>
+    <string name="savings_goals_button">Savings Goals</string>
+    <string name="money_tracking_month_total">Spent this month</string>
+    <string name="money_tracking_entry_count">%1$d expenses this month</string>
+    <string name="money_tracking_categories">Spending by category</string>
+    <string name="money_tracking_journal">Expense journal</string>
+    <string name="money_tracking_empty_title">Nothing logged yet</string>
+    <string name="money_tracking_empty_message">Add expenses when you want to track them.</string>
+    <string name="add_expense">Add expense</string>
+    <string name="money_tracking_add_title">Log an expense</string>
+    <string name="money_tracking_edit_title">Edit expense</string>
+    <string name="money_tracking_expense_name">What did you spend on?</string>
+    <string name="money_tracking_amount">Amount (%1$s)</string>
+    <string name="money_tracking_date">%1$s</string>
+    <string name="money_tracking_notes">Notes (optional)</string>
+    <string name="money_tracking_validation">Enter a name and a valid amount greater than zero.</string>
+    <string name="money_tracking_save">Save expense</string>
+    <string name="money_tracking_edit_entry">Edit expense</string>
+    <string name="money_tracking_delete_entry">Delete expense</string>
+    <string name="money_tracking_delete_action">Delete</string>
+    <string name="money_tracking_delete_title">Delete this expense?</string>
+    <string name="money_tracking_delete_message">“%1$s” will be removed from your journal.</string>
 
     <!-- Deposit & Withdraw Screen -->
     <string name="deposit_screen_title">Awesome! Enter amount</string>
