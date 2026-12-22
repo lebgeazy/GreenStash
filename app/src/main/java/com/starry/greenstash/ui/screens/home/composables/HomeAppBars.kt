@@ -38,6 +38,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,6 +80,7 @@ fun HomeAppBar(
     onSearchTextChange: (String) -> Unit,
     onSearchCloseClicked: () -> Unit,
     onSearchImeAction: (String) -> Unit,
+    onMoneyTrackingClicked: () -> Unit,
 ) {
     Crossfade(
         targetState = searchBarState,
@@ -90,7 +92,8 @@ fun HomeAppBar(
                 DefaultAppBar(
                     onMenuClicked = onMenuClicked,
                     onFilterClicked = onFilterClicked,
-                    onSearchClicked = onSearchClicked
+                    onSearchClicked = onSearchClicked,
+                    onMoneyTrackingClicked = onMoneyTrackingClicked
                 )
                 consumeBackPress.value = false
             }
@@ -117,6 +120,7 @@ private fun DefaultAppBar(
     onMenuClicked: () -> Unit,
     onFilterClicked: () -> Unit,
     onSearchClicked: () -> Unit,
+    onMoneyTrackingClicked: () -> Unit,
 ) {
     val view = LocalView.current
     TopAppBar(
@@ -140,6 +144,12 @@ private fun DefaultAppBar(
             }
         },
         actions = {
+            IconButton(onClick = onMoneyTrackingClicked) {
+                Icon(
+                    imageVector = Icons.Filled.AccountBalanceWallet,
+                    contentDescription = stringResource(R.string.money_tracking_open_button)
+                )
+            }
             IconButton(onClick = {
                 view.weakHapticFeedback()
                 onFilterClicked()

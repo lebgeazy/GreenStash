@@ -32,6 +32,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,9 +122,38 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(navController: NavController) {
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    val coroutineScope = rememberCoroutineScope()
+
+    BackHandler(enabled = pagerState.currentPage == 1) {
+        coroutineScope.launch { pagerState.animateScrollToPage(0) }
+    }
+
+    HorizontalPager(
+        state = pagerState,
+        modifier = Modifier.fillMaxSize()
+    ) { page ->
+        when (page) {
+            0 -> SavingsGoalsScreen(navController) {
+                coroutineScope.launch { pagerState.animateScrollToPage(1) }
+            }
+
+            1 -> MoneyTrackingScreen {
+                coroutineScope.launch { pagerState.animateScrollToPage(0) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SavingsGoalsScreen(
+    navController: NavController,
+    onMoneyTrackingClicked: () -> Unit
+) {
     val context = LocalContext.current
     val viewModel: HomeViewModel = hiltViewModel()
     val settingsVM = (context.getActivity() as MainActivity).settingsViewModel
@@ -199,6 +231,7 @@ fun HomeScreen(navController: NavController) {
                         onSearchTextChange = { viewModel.updateSearchTextState(newValue = it) },
                         onSearchCloseClicked = { viewModel.updateSearchWidgetState(newValue = SearchBarState.CLOSED) },
                         onSearchImeAction = { println("Meow >~< | $it") },
+                        onMoneyTrackingClicked = onMoneyTrackingClicked,
                     )
                 },
 

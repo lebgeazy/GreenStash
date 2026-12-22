@@ -28,6 +28,7 @@ package com.starry.greenstash.di
 import android.content.Context
 import com.starry.greenstash.backup.BackupManager
 import com.starry.greenstash.database.core.AppDatabase
+import com.starry.greenstash.database.expense.ExpenseDao
 import com.starry.greenstash.database.goal.GoalDao
 import com.starry.greenstash.other.WelcomeDataStore
 import com.starry.greenstash.reminder.ReminderManager
@@ -57,6 +58,9 @@ class MainModule {
 
     @Provides
     fun provideWidgetDao(appDatabase: AppDatabase) = appDatabase.getWidgetDao()
+
+    @Provides
+    fun provideExpenseDao(appDatabase: AppDatabase) = appDatabase.getExpenseDao()
 
     @Provides
     @Singleton
