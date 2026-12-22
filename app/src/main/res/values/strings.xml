@@ -79,6 +79,16 @@
     <string name="money_tracking_delete_action">Delete</string>
     <string name="money_tracking_delete_title">Delete this expense?</string>
     <string name="money_tracking_delete_message">“%1$s” will be removed from your journal.</string>
+    <string name="saved_amount_hidden">Saved amount hidden</string>
+    <string name="goal_hide_saved_amount">Hide saved amount</string>
+    <string name="goal_hide_saved_amount_help">Hide saved totals and progress on this goal.</string>
+    <string name="monthly_check_in_enable">Monthly deposit checklist</string>
+    <string name="monthly_check_in_help">Choose a monthly check-in day using South African time (SAST).</string>
+    <string name="monthly_check_in_selected_day">Choose check-in day: %1$d</string>
+    <string name="pixel_intro_tagline">Every rand has a goal.</string>
+    <string name="monthly_check_in_scheduled">Next deposit check-in: %1$s</string>
+    <string name="monthly_check_in_due">Deposit made? Check in for %1$s</string>
+    <string name="monthly_check_in_complete">Deposit checked off for this month</string>
 
     <!-- Deposit & Withdraw Screen -->
     <string name="deposit_screen_title">Awesome! Enter amount</string>

@@ -41,7 +41,7 @@ class GoalToCSVConverter {
 
     companion object {
         /** Backup schema version. */
-        const val BACKUP_SCHEMA_VERSION = 2
+        const val BACKUP_SCHEMA_VERSION = 3
 
         /** CSV delimiter. */
         const val CSV_DELIMITER = ","
@@ -83,6 +83,9 @@ class GoalToCSVConverter {
                     "Goal Icon ID," +
                     "Archived," +
                     "Additional Notes," +
+                    "Hide Saved Amount," +
+                    "Monthly Check-In Day," +
+                    "Monthly Check-In Month," +
                     // Transaction columns
                     "Transaction ID," +
                     "Type," +
@@ -109,6 +112,9 @@ class GoalToCSVConverter {
                         goal.goalIconId ?: "",
                         goal.archived,
                         goal.additionalNotes,
+                        goal.hideSavedAmount,
+                        goal.monthlyCheckInDay,
+                        goal.monthlyCheckInMonth,
                         "",
                         "",
                         "",
@@ -129,6 +135,9 @@ class GoalToCSVConverter {
                             goal.goalIconId ?: "",
                             goal.archived,
                             goal.additionalNotes,
+                            goal.hideSavedAmount,
+                            goal.monthlyCheckInDay,
+                            goal.monthlyCheckInMonth,
                             transaction.transactionId,
                             transaction.type.name,
                             transaction.timeStamp,
@@ -171,6 +180,8 @@ class GoalToCSVConverter {
             }
             // End of compatibility layer
 
+            val hasCheckInFields = version >= 3
+            val transactionColumnStart = if (hasCheckInFields) 12 else 9
             val goal = Goal(
                 title = columns[1],
                 targetAmount = columns[2].toDouble(),
@@ -180,17 +191,20 @@ class GoalToCSVConverter {
                 goalIconId = columns[6].ifEmpty { null },
                 archived = columns[7].toBoolean(),
                 additionalNotes = columns[8],
-                goalImage = null
+                goalImage = null,
+                hideSavedAmount = hasCheckInFields && columns[9].toBoolean(),
+                monthlyCheckInDay = if (hasCheckInFields) columns[10].toInt() else 0,
+                monthlyCheckInMonth = if (hasCheckInFields) columns[11] else ""
             ).apply { goalId = columns[0].toLong() }
 
-            val transaction = if (columns[9].isNotEmpty()) {
+            val transaction = if (columns[transactionColumnStart].isNotEmpty()) {
                 Transaction(
                     ownerGoalId = columns[0].toLong(),
-                    type = TransactionType.valueOf(columns[10]),
-                    timeStamp = columns[11].toLong(),
-                    amount = columns[12].toDouble(),
-                    notes = columns[13]
-                ).apply { transactionId = columns[9].toLong() }
+                    type = TransactionType.valueOf(columns[transactionColumnStart + 1]),
+                    timeStamp = columns[transactionColumnStart + 2].toLong(),
+                    amount = columns[transactionColumnStart + 3].toDouble(),
+                    notes = columns[transactionColumnStart + 4]
+                ).apply { transactionId = columns[transactionColumnStart].toLong() }
             } else null
 
             val existingGoalWithTransactions = data.find { it.goal.goalId == goal.goalId }

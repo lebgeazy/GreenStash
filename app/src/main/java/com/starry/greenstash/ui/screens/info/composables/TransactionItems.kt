@@ -101,7 +101,8 @@ import kotlinx.coroutines.withContext
 fun TransactionItems(
     transactions: List<Transaction>,
     currencySymbol: String,
-    viewModel: InfoViewModel
+    viewModel: InfoViewModel,
+    hideAmounts: Boolean = false
 ) {
     Column {
         transactions.forEachIndexed { index, transaction ->
@@ -120,7 +121,8 @@ fun TransactionItems(
                 TransactionItem(
                     viewModel = viewModel,
                     transaction = transaction,
-                    currencySymbol = currencySymbol
+                    currencySymbol = currencySymbol,
+                    hideAmount = hideAmounts
                 )
             }
         }
@@ -132,7 +134,8 @@ fun TransactionItems(
 private fun TransactionItem(
     viewModel: InfoViewModel,
     transaction: Transaction,
-    currencySymbol: String
+    currencySymbol: String,
+    hideAmount: Boolean
 ) {
     val showEditSheet = remember { mutableStateOf(false) }
     val showDeleteDialog = remember { mutableStateOf(false) }
@@ -140,6 +143,7 @@ private fun TransactionItem(
     TransactionSwipeContainer(
         transaction = transaction,
         currencySymbol = currencySymbol,
+        hideAmount = hideAmount,
         showEditSheet = showEditSheet,
         showDeleteDialog = showDeleteDialog
     )
@@ -192,6 +196,7 @@ private fun TransactionItem(
 private fun TransactionSwipeContainer(
     transaction: Transaction,
     currencySymbol: String,
+    hideAmount: Boolean,
     showEditSheet: MutableState<Boolean>,
     showDeleteDialog: MutableState<Boolean>
 ) {
@@ -284,13 +289,21 @@ private fun TransactionSwipeContainer(
         enableDismissFromStartToEnd = true,
         enableDismissFromEndToStart = true,
         content = {
-            TransactionCard(transaction = transaction, currencySymbol = currencySymbol)
+            TransactionCard(
+                transaction = transaction,
+                currencySymbol = currencySymbol,
+                hideAmount = hideAmount
+            )
         }
     )
 }
 
 @Composable
-private fun TransactionCard(transaction: Transaction, currencySymbol: String) {
+private fun TransactionCard(
+    transaction: Transaction,
+    currencySymbol: String,
+    hideAmount: Boolean = false
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth(),
@@ -329,7 +342,9 @@ private fun TransactionCard(transaction: Transaction, currencySymbol: String) {
             ) {
                 Row {
                     Text(
-                        text = "$amountPrefix$currencySymbol${transaction.amount}",
+                        text = if (hideAmount) {
+                            stringResource(R.string.saved_amount_hidden)
+                        } else "$amountPrefix$currencySymbol${transaction.amount}",
                         fontWeight = FontWeight.Medium,
                         fontFamily = greenstashFont,
                         fontSize = 16.sp,

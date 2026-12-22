@@ -77,7 +77,9 @@ data class InputScreenState(
     val deadline: Long = 0L,
     val additionalNotes: String = "",
     val priority: String = GoalPriority.Normal.name,
-    val reminder: Boolean = false
+    val reminder: Boolean = false,
+    val hideSavedAmount: Boolean = false,
+    val monthlyCheckInDay: Int = 0
 )
 
 
@@ -116,7 +118,9 @@ class InputViewModel @Inject constructor(
                 additionalNotes = state.additionalNotes,
                 priority = GoalPriority.entries.find { it.name == state.priority }!!,
                 reminder = state.reminder,
-                goalIconId = iconState.value.selectedIcon?.id
+                goalIconId = iconState.value.selectedIcon?.id,
+                hideSavedAmount = state.hideSavedAmount,
+                monthlyCheckInDay = state.monthlyCheckInDay
             )
 
             // Add goal into database.
@@ -141,7 +145,9 @@ class InputViewModel @Inject constructor(
                     deadline = goal.deadline,
                     additionalNotes = goal.additionalNotes,
                     priority = goal.priority.name,
-                    reminder = goal.reminder
+                    reminder = goal.reminder,
+                    hideSavedAmount = goal.hideSavedAmount,
+                    monthlyCheckInDay = goal.monthlyCheckInDay
                 )
                 onEditDataSet(goal.goalImage, goal.goalIconId)
             }
@@ -161,7 +167,10 @@ class InputViewModel @Inject constructor(
                 additionalNotes = state.additionalNotes,
                 priority = GoalPriority.entries.find { it.name == state.priority }!!,
                 reminder = state.reminder,
-                goalIconId = iconState.value.selectedIcon?.id ?: goal.goalIconId
+                goalIconId = iconState.value.selectedIcon?.id ?: goal.goalIconId,
+                hideSavedAmount = state.hideSavedAmount,
+                monthlyCheckInDay = state.monthlyCheckInDay,
+                monthlyCheckInMonth = goal.monthlyCheckInMonth
             )
             // copy id of already saved goal to update it.
             newGoal.goalId = goal.goalId
@@ -185,6 +194,14 @@ class InputViewModel @Inject constructor(
 
     fun updateReminder(reminder: Boolean) {
         state = state.copy(reminder = reminder)
+    }
+
+    fun updateHideSavedAmount(hide: Boolean) {
+        state = state.copy(hideSavedAmount = hide)
+    }
+
+    fun updateMonthlyCheckInDay(day: Int) {
+        state = state.copy(monthlyCheckInDay = day)
     }
 
     fun updateTitle(title: String) {
